@@ -1,0 +1,79 @@
+﻿@page
+@model E_commerce.Pages.PanierPages.IndexModel
+@{
+    ViewData["Title"] = "Mon panier";
+}
+
+<h1 class="my-4">Mon panier</h1>
+
+@if (TempData["Erreur"] is string erreur)
+{
+    <div class="alert alert-danger">@erreur</div>
+}
+
+@if (!Model.Panier.Lignes.Any())
+{
+    <div class="text-center py-5">
+        <p class="fs-5 text-muted">Votre panier est vide.</p>
+        <a asp-page="/ProduitPages/Index" class="btn btn-warning">Continuer mes achats</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+
+        <!-- Les lignes du panier -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    @foreach (var ligne in Model.Panier.Lignes)
+                    {
+                        <div class="d-flex align-items-center border-bottom py-3 gap-3">
+                            <img src="@(string.IsNullOrEmpty(ligne.ImageUrl) ? "/images/no-image.png" : ligne.ImageUrl)"
+                                 onerror="this.onerror=null; this.src='/images/no-image.png';"
+                                 alt="@ligne.Nom" style="width: 80px; height: 80px; object-fit: contain;" />
+
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">@ligne.Nom</h6>
+                                <small class="text-muted">@ligne.PrixUnitaire.ToString("C") l'unité</small>
+                            </div>
+
+                            <form method="post" asp-page-handler="Modifier" class="d-flex gap-1">
+                                <input type="hidden" name="produitId" value="@ligne.ProduitId" />
+                                <input type="number" name="quantite" value="@ligne.Quantite" min="0"
+                                       class="form-control form-control-sm" style="width: 70px;" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
+                            </form>
+
+                            <div class="fw-bold" style="width: 110px; text-align: right;">
+                                @ligne.SousTotal.ToString("C")
+                            </div>
+
+                            <form method="post" asp-page-handler="Retirer">
+                                <input type="hidden" name="produitId" value="@ligne.ProduitId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">✕</button>
+                            </form>
+                        </div>
+                    }
+
+                    <form method="post" asp-page-handler="Vider" class="mt-3">
+                        <button type="submit" class="btn btn-link text-danger p-0">Vider le panier</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Le récapitulatif -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5>Récapitulatif</h5>
+                    <p class="mb-1">@Model.Panier.NombreArticles article(s)</p>
+                    <p class="fs-4 fw-bold">Total : @Model.Panier.Total.ToString("C")</p>
+                    <button class="btn btn-warning w-100 rounded-pill" disabled>Passer la commande (bientôt)</button>
+                    <a asp-page="/ProduitPages/Index" class="btn btn-link w-100 mt-2">Continuer mes achats</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

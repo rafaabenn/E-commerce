@@ -1,3 +1,4 @@
+using E_commerce.Services;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,20 @@ builder.Services.AddDbContext<E_commerceContext>(options => options.UseSqlServer
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+// Le stockage de la session (en mémoire pour l'instant, Redis à l'étape 4)
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);   // panier effacé après 30 min d'inactivité
+    options.Cookie.HttpOnly = true;                    // le cookie n'est pas lisible en JavaScript
+    options.Cookie.IsEssential = true;
+});
+
+builder.Services.AddHttpContextAccessor();
+//quand une page demande un IPanierService, on lui fournit un PanierService
+// c est l injection des dependances
+builder.Services.AddScoped<IPanierService, PanierService>();
 
 var app = builder.Build();
 
@@ -33,11 +48,13 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
+app.UseSession();
+app.MapRazorPages()
+   .WithStaticAssets();
 
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+
 
 app.Run();

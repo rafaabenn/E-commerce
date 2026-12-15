@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace E_commerce.Models   // ← garde celui que Visual Studio a mis chez toi
+namespace E_commerce.Models   
 {
     public class Produit
     {
@@ -38,5 +38,13 @@ namespace E_commerce.Models   // ← garde celui que Visual Studio a mis chez to
         [Display(Name = "Marque")]
         [StringLength(50, ErrorMessage = "50 caractères maximum")]
         public string? Marque { get; set; }
+
+        [Display(Name = "Note")]
+        [Range(0, 5, ErrorMessage = "La note doit être entre 0 et 5")]
+        public int Note { get; set; }
+
+        [Display(Name = "Image")]
+        [StringLength(200)]
+        public string? ImageUrl { get; set; }
     }
 }

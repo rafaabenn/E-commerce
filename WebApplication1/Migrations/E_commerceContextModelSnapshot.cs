@@ -37,6 +37,10 @@ namespace Ecommerce.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Marque")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -45,6 +49,9 @@ namespace Ecommerce.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("Note")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Prix")
                         .HasColumnType("decimal(18,2)");

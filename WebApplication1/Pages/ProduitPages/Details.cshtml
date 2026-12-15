@@ -2,54 +2,79 @@
 @model E_commerce.Pages.ProduitPages.DetailsModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = Model.Produit.Nom;
 }
 
-<h1>Détails du produit</h1>
-
-<div>
-    <h4>Produit</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Nom)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Nom)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Description)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Description)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Prix)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Prix)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Stock)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Stock)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Categorie)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Categorie)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Produit.Marque)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Produit.Marque)
-        </dd>
-    </dl>
+<div class="my-4">
+    <a asp-page="Index" class="text-decoration-none">← Retour aux produits</a>
 </div>
-<div>
-    <a asp-page="./Edit" asp-route-id="@Model.Produit.Id">Edit</a> |
-    <a asp-page="./Index">Back to List</a>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <div class="row g-4">
+
+            <!-- ===== Image ===== -->
+            <div class="col-md-5">
+                <div class="border rounded bg-light d-flex align-items-center justify-content-center"
+                     style="height: 380px;">
+                    <img src="@(string.IsNullOrEmpty(Model.Produit.ImageUrl) ? "/images/no-image.png" : Model.Produit.ImageUrl)"
+                         onerror="this.onerror=null; this.src='/images/no-image.png';"
+                         alt="@Model.Produit.Nom"
+                         style="max-height: 360px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+
+            <!-- ===== Informations ===== -->
+            <div class="col-md-7">
+                <span class="badge bg-secondary mb-2">@Model.Produit.Categorie</span>
+
+                <h2 class="mb-1">@Model.Produit.Nom</h2>
+
+                @if (!string.IsNullOrEmpty(Model.Produit.Marque))
+                {
+                    <p class="text-muted mb-2">Marque : <strong>@Model.Produit.Marque</strong></p>
+                }
+
+                <!-- Étoiles -->
+                <div class="text-warning fs-5 mb-3">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        @(i <= Model.Produit.Note ? "★" : "☆")
+                    }
+                    <span class="text-muted fs-6 ms-1">(@Model.Produit.Note / 5)</span>
+                </div>
+
+                <hr />
+
+                <!-- Prix -->
+                <div class="fs-2 fw-bold mb-2">@Html.DisplayFor(m => m.Produit.Prix)</div>
+
+                <!-- Stock -->
+                @if (Model.Produit.Stock == 0)
+                {
+                    <p class="text-danger fw-bold">Rupture de stock</p>
+                }
+                else if (Model.Produit.Stock < 5)
+                {
+                    <p class="text-warning fw-bold">Plus que @Model.Produit.Stock en stock, commandez vite</p>
+                }
+                else
+                {
+                    <p class="text-success fw-bold">En stock (@Model.Produit.Stock disponibles)</p>
+                }
+
+                <!-- Description -->
+                <h6 class="text-uppercase text-muted mt-4">Description</h6>
+                <p>@(string.IsNullOrEmpty(Model.Produit.Description) ? "Aucune description." : Model.Produit.Description)</p>
+
+                <hr />
+
+                <!-- Boutons -->
+                <div class="d-flex gap-2">
+                    <a asp-page="./Edit" asp-route-id="@Model.Produit.Id" class="btn btn-outline-secondary">Modifier</a>
+                    <a asp-page="./Delete" asp-route-id="@Model.Produit.Id" class="btn btn-outline-danger">Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
